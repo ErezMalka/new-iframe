@@ -33,6 +33,7 @@ import { DeliveryGroupAppModel } from '../../models/order/delivery-group-app.mod
 import { BranchAppModel } from '../../models/franchise-branch/branch-app.model';
 import { ItemAppModel } from '../../models/menu/item-app.model';
 import { MenuService } from '../../core/services/menu.service';
+import { MenuFreshnessService } from '../../core/services/menu-freshness.service';
 import { DiscountTypeEnum } from '../../enums/discount-type.enum';
 import { DiscountModel } from '../../models/discount/discount.model';
 import { CibusAppModel } from '../../models/order/cibus-app.model';
@@ -376,6 +377,7 @@ bsModalRef: BsModalRef;
     private modalService: BsModalService,
     private renderer: Renderer2,
     private menuService: MenuService,
+    private menuFreshnessService: MenuFreshnessService,
     private roundPricePipe: RoundPricePipe,
     private paymentService: PaymentService,
     private meshulamService:MeshulamService,
@@ -1340,7 +1342,41 @@ tranzilaIframeSplitPaymentCheckTransaction(loginToken, sum) {
     return cleanRequests ? cleanName + ' ' + cleanRequests : cleanName;
   }
 
+  private isCheckingMenuBeforePayment = false;
+
+  // Before going on to the payment: the page may have stayed open since the menu
+  // was loaded, so the menu is reloaded when it is old and the cart is checked
+  // against it. When items were removed the customer sees the updated order and
+  // has to press continue again.
   public continuePayment() {
+    if (this.isCheckingMenuBeforePayment) {
+      return;
+    }
+    this.isCheckingMenuBeforePayment = true;
+    this.menuFreshnessService.ensureFreshMenuAndValidCart().subscribe((removedNames) => {
+      this.isCheckingMenuBeforePayment = false;
+      if (removedNames.length == 0) {
+        this.continuePaymentAfterMenuCheck();
+        return;
+      }
+      this.checkForCombo();
+      this.checkRemoveBonusItems();
+      this.checkRemoveUpgrade();
+      this.menuFreshnessService.displayRemovedItemsMessage(removedNames, () => {
+        const isEmptyOrder = this.order.OrderItems.length == 0 &&
+          this.order.OrderPizzas.length == 0 && this.order.OrderCombos.length == 0;
+        if (isEmptyOrder) {
+          this.router.navigate([`/${this.franchiseId}/menu`]);
+        }
+      });
+    }, () => {
+      // The menu could not be reloaded (connection problem) - continue as before
+      this.isCheckingMenuBeforePayment = false;
+      this.continuePaymentAfterMenuCheck();
+    });
+  }
+
+  private continuePaymentAfterMenuCheck() {
    var outOfStockItemsCounter = 0;
     if (this.currentBranch.UseInventory) {
       this.paymentService.CheckItemsInventory(this.order).subscribe((response) => {

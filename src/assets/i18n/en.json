@@ -36,6 +36,8 @@
   "ITEM_COMMENTS" : "Add notes",
   "GO_BACK" : "Do you sure you want to go back to entry screen? this action will delete all item from your cart",
   "ERROR" : "Error",
+  "MENU_REFRESH_ITEMS_REMOVED_HEADER" : "Your order was updated",
+  "MENU_REFRESH_ITEMS_REMOVED" : "The following items are not available now and were removed from your order:",
   "ADD" : "Add to cart",
   "CHANGE_OPTION" : "Change",
   "ORDERTYPE_SIT" : "you have picked sit option",

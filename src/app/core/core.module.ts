@@ -7,6 +7,7 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { HttpErrorsInterceptor } from './interceptors/http-errors.interceptor';
 import { ErrorService } from './services/common-settings/error.service';
 import { MenuService } from './services/menu.service';
+import { MenuFreshnessService } from './services/menu-freshness.service';
 import { VersionImageService } from './services/common-settings/version-image.service';
 import { CommonFunctionsService } from './services/common-settings/common-functions.service';
 import { SignInOutService } from './services/sign-in-out.service';
@@ -29,6 +30,7 @@ import {PreviousRouteService} from "./services/common-settings/previous-route.se
         ConfigService,
         ErrorService,
         MenuService,
+        MenuFreshnessService,
         SignInOutService,
         BrowserIdentificatorService,
         PreviousRouteService,

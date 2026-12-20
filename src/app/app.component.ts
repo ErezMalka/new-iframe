@@ -12,6 +12,7 @@ import { PaymentService } from "./shared/services/payment.service";
 import { VersionImageService } from "./core/services/common-settings/version-image.service";
 import { BrowserIdentificatorService } from "./core/services/common-settings/browser-identificator.service";
 import { PreviousRouteService } from "./core/services/common-settings/previous-route.service";
+import { MenuFreshnessService } from "./core/services/menu-freshness.service";
 import { DeviceDetectorService } from 'ngx-device-detector';
 import * as $ from 'jquery';
 import { GoogleTagManagerService } from 'angular-google-tag-manager';
@@ -61,8 +62,10 @@ export class AppComponent implements OnInit {
     protected browserIdentificatorService: BrowserIdentificatorService,
     private gtmService: GoogleTagManagerService,
     private routerService: PreviousRouteService,
+    private menuFreshnessService: MenuFreshnessService,
     @Inject(DOCUMENT) private document: any) {
       this.gtmService.config.id = environment.gtm;
+      this.menuFreshnessService.start();
     this.router.events.subscribe((evt) => {
       if (!(evt instanceof NavigationEnd)) {  
        

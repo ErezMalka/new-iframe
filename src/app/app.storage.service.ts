@@ -68,7 +68,17 @@ export class AppStorageService {
   public branches: BranchAppModel[];
 
   public isMenuWasLoaded: boolean = false;
-  public backResultMenu: any;
+  // Time (ms) the menu held here was received from the server. Every menu loader
+  // stores its result in backResultMenu, so the time is recorded there.
+  public menuLoadedAt: number = 0;
+  private _backResultMenu: any;
+  public get backResultMenu(): any {
+    return this._backResultMenu;
+  }
+  public set backResultMenu(value: any) {
+    this._backResultMenu = value;
+    this.menuLoadedAt = Date.now();
+  }
   public backResultCombo: any;
 
   public isFranchiseBranchesWasLoaded: boolean = false;
