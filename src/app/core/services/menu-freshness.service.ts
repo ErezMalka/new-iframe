@@ -265,6 +265,15 @@ export class MenuFreshnessService {
 
     const pizzaIds = {};
     (this.appStorageService.pizzas || []).forEach((pizza: any) => { pizzaIds[pizza.Id] = true; });
+    // A pizza is not always sold from the pizzas list: a category can hold its own
+    // pizzas (cat.Pizzas), and those are in the menu just like the ones in the list.
+    const addCategoryPizzas = (cats: any[]) => {
+      (cats || []).forEach((cat) => {
+        ((cat && cat.Pizzas) || []).forEach((pizza: any) => { pizzaIds[pizza.Id] = true; });
+      });
+    };
+    addCategoryPizzas(categories);
+    addCategoryPizzas(this.appStorageService.clubMembershipCategories);
 
     const combos: any[] = this.appStorageService.combos;
     const comboIds = {};
